@@ -1,0 +1,11 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Dados de origem
+data/lh_nautical_csv/
+
+# Credenciais
+.env
