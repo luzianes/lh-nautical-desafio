@@ -46,3 +46,56 @@ faturamento bruto declarado, não receita.
 | order_items | 147.320 |
 | payments | 53.546 |
 | **Total** | **251.864** |
+
+## Questão 4 — Análise de clientes
+
+**Top 10 clientes fiéis** (maior ticket médio, com 13+ categorias):
+
+| # | customer_id | Faturamento | Freq. | Ticket médio | Categorias |
+|---|---|---|---|---|---|
+| 1 | 22 | 1.087.838,44 | 26 | 41.839,94 | 14 |
+| 2 | 1477 | 916.262,58 | 22 | 41.648,30 | 14 |
+| 3 | 929 | 1.082.775,89 | 26 | 41.645,23 | 14 |
+| 4 | 1116 | 655.737,20 | 16 | 40.983,58 | 14 |
+| 5 | 1691 | 815.471,30 | 20 | 40.773,57 | 14 |
+| 6 | 774 | 726.127,99 | 18 | 40.340,44 | 14 |
+| 7 | 1470 | 1.040.553,09 | 26 | 40.021,27 | 14 |
+| 8 | 1599 | 997.616,46 | 25 | 39.904,66 | 14 |
+| 9 | 965 | 677.297,78 | 17 | 39.841,05 | 14 |
+| 10 | 1722 | 1.146.455,22 | 29 | 39.532,94 | 14 |
+
+**Categoria com maior volume de itens no Top 10:** Hélices (id 8) — **492 itens**.
+Seguida por Coletes Salva-Vidas (393), Eletrônica Náutica (392) e Âncoras (387).
+
+### 4.2 — Explicação
+
+**1. Como cheguei nas categorias mais vendidas (mapeamento da cadeia de chaves).**
+A `order_items` não possui `product_id`, como visto na inspeção
+dos CSVs. Assim, a ligação com o produto passa obrigatoriamente pela tabela de
+variantes. A cadeia completa é: `orders.customer_id` → `orders.id` =
+`order_items.order_id` → `order_items.product_variant_id` =
+`product_variants.id` → `product_variants.product_id` = `products.id` →
+`products.category_id` = `categories.id`. Só depois de percorrer os cinco
+níveis é possível somar `quantity` por categoria e trazer o nome legível.
+
+**2. Lógica do filtro de diversidade mínima.**
+Contei `COUNT(DISTINCT p.category_id)` por cliente em uma CTE isolada e
+apliquei `WHERE qtd_categorias >= 13`. A separação em CTE não é estética: o
+JOIN com `order_items` multiplica as linhas de `orders` (um pedido com 5 itens
+vira 5 linhas). Se faturamento e frequência fossem calculados depois desse
+JOIN, o `SUM(total)` contaria cada pedido uma vez por item e o faturamento
+estouraria. Por isso a CTE de métricas toca somente `orders`, e as duas CTEs
+se encontram apenas no JOIN final, já na granularidade de cliente.
+
+Vale registrar que verifiquei o efeito real do filtro: como o catálogo tem
+apenas 14 categorias e praticamente toda a base de 2.000 clientes atinge o
+corte de 13+, o critério de diversidade quase não restringe o universo nesta
+base: quem ordena o ranking é efetivamente o ticket médio. Os 10
+selecionados têm todos as 14 categorias.
+
+**3. Como garanti que a contagem refletisse apenas o Top 10.**
+Materializei os 10 `customer_id` na CTE `top_10_fieis`, com o mesmo
+`ORDER BY ticket_medio DESC, customer_id ASC LIMIT 10` da consulta principal,
+e usei essa CTE como filtro por JOIN na agregação de categorias. Como o JOIN
+é interno e parte do Top 10, nenhum cliente fora do recorte consegue
+contribuir para o `SUM(quantity)`.
