@@ -141,3 +141,126 @@ estagiário já se inverte: o domingo não é o melhor dia, é o segundo pior, e
 pior de todos passa a ser a quinta-feira, justamente o dia com mais dias sem
 venda (20). Ou seja, mesmo uma diferença pequena no denominador foi suficiente
 para mudar a recomendação.
+
+## Questão 6 — Previsão de demanda
+
+**Achado:** o nome "Bússola de Bordo 702" corresponde a **dois
+`product_id`** na tabela `products` (74 e 240), com marcas e categorias
+diferentes e nenhuma das categorias (Hélices, Âncoras) corresponde ao
+produto. Como o enunciado identifica o produto pelo nome, o cenário
+principal agrega os dois cadastros.
+
+**6.2 — Total previsto para o Q1/2026: 113**
+
+| Mês | Previsto | Real | Erro absoluto |
+|---|---|---|---|
+| 2026-01 | 38,67 | 79 | 40,33 |
+| 2026-02 | 40,22 | 68 | 27,78 |
+| 2026-03 | 33,63 | 60 | 26,37 |
+| **Total** | **112,52 → 113** | **207** | — |
+
+**MAE = 31,49 unidades.**
+
+Cenários alternativos calculados: apenas `product_id` 74 → total 72,
+MAE 28,03. Walk-forward (incorporando o real observado a cada mês) → total
+149, MAE 19,44.
+
+**a) O baseline é adequado para esse produto?** Não. O MAE de 31,5 unidades
+equivale a 46% da demanda real média do trimestre (69 unidades/mês). O modelo
+subestimou os três meses consecutivamente: previu 113 unidades contra 207
+reais, uma ruptura de 94 unidades. Aplicado à compra com fornecedor, esse
+baseline reproduziria exatamente o problema do colete salva-vidas que
+originou o pedido do Sr. Almir.
+
+**b) Uma limitação:** a média móvel não modela sazonalidade nem tendência. Ela
+projeta o passado recente para frente. Como dezembro/2025 foi um mês fraco
+(22 unidades contra 60 em novembro), ele entrou na janela e puxou toda a
+previsão para baixo justamente quando a demanda subia.
+
+### 6.3 — Explicação
+
+**1. Como o baseline foi construído.** Unifiquei os quatro datasets exigidos
+(`order_items` → `orders` → `product_variants` → `products`), filtrei pelo
+produto, agreguei `quantity` por mês e preenchi com zero os meses sem venda. 
+Sem isso a média móvel pularia períodos vazios e superestimaria a demanda. A
+previsão de cada mês é a média das 3 observações imediatamente anteriores.
+
+**2. Como evitei data leakage.** O histórico usado termina em 31/12/2025. A
+previsão é gerada de forma recursiva: para prever fevereiro, são usados novembro,
+dezembro e a *previsão* de janeiro; nunca o valor real de janeiro/2026. Os
+dados de teste só são acessados no cálculo do MAE, depois de todas as
+previsões estarem fechadas. Reportei também a variante walk-forward (que
+incorpora o real já observado a cada passo, prática legítima em produção,
+MAE 19,44) como análise de sensibilidade, deixando explícita a ambiguidade do
+enunciado quanto a "dados anteriores à data prevista".
+
+**3. Uma limitação do modelo proposto.** Além da ausência de sazonalidade e
+tendência, a versão recursiva achata a série a cada passo: como cada previsão
+realimenta a janela, o modelo converge para um valor constante e perde
+qualquer capacidade de acompanhar uma virada de patamar. Isso é visível nos
+resultados: as previsões caem de 38,67 para 33,63 enquanto a demanda real
+está em 79, 68 e 60. A comparação com o walk-forward confirma o diagnóstico:
+o mesmo modelo, apenas com correção mensal pelo dado real, reduz o MAE de
+31,49 para 19,44.
+
+## Questão 7 — Sistema de recomendação
+
+Matriz de interação: **2.000 clientes × 496 produtos** (densidade 13,64%).
+Quatro dos 500 produtos do catálogo nunca foram vendidos e por isso não
+aparecem na matriz.
+
+**7.2 — Produto com MAIOR similaridade**
+
+O ranking bruto retorna `asdf` (0,2789), que é um **cadastro inválido** na
+tabela `products`: aparece em dois `product_id` (187 e 342), ambos com
+`is_active = TRUE`, ao lado de outro registro-lixo chamado `TBD` (id 66).
+Desconsiderando cadastros inválidos, o produto mais similar é
+**Motor de Popa 5331** (0,2566).
+
+**Resposta: Motor de Popa 5331**, com a ressalva registrada.
+
+| # | Produto | Similaridade |
+|---|---|---|
+| 1 | Motor de Popa 5331 | 0,2566 |
+| 2 | Cabo Náutico 2105 | 0,2562 |
+| 3 | Vela Mestra 1913 | 0,2558 |
+| 4 | Defensa Náutica 3153 | 0,2529 |
+| 5 | Sonar Transducer 7193 | 0,2475 |
+
+### 7.3 — Explicação
+
+**1. Como a matriz foi construída.** Cruzei `order_items` com `orders`,
+`product_variants` e `products` para obter os pares cliente–produto
+distintos, e montei um pivot com `customer_id` nas linhas e o nome do produto
+nas colunas. O valor é binário (`aggfunc='max'` sobre uma flag = 1), então
+comprar 1 ou 50 unidades gera exatamente o mesmo sinal, conforme a regra de
+presença/ausência do enunciado.
+
+**2. O que significa a similaridade de cosseno neste contexto.** Cada produto
+vira um vetor no espaço dos 2.000 clientes, com 1 nas posições dos clientes
+que o compraram. O cosseno mede o ângulo entre dois desses vetores, ou seja,
+o grau de sobreposição da base de compradores. Valor próximo de 1 significa
+que praticamente as mesmas pessoas compram os dois itens; 0 significa que não
+há nenhum cliente em comum. A vantagem sobre uma contagem bruta de
+co-ocorrência é a normalização pelo tamanho do vetor: sem ela, um best-seller
+apareceria no topo de todos os rankings apenas por ter muitos compradores.
+
+**3. Uma limitação desse método.** Nesta base a limitação mais grave é a
+**baixa separação entre os scores**: os cinco primeiros ficam entre 0,2566 e
+0,2475, com diferença de apenas 0,004 entre o 1º e o 4º colocado. Uma
+distância dessa ordem indica ruído: pequenas variações na base
+reembaralhariam o ranking. O motor está tecnicamente correto, mas o padrão de
+compra desta base não é forte o suficiente para sustentar uma recomendação
+confiável.
+
+Somam-se a isso duas limitações estruturais do método: o **cold start**
+(4 dos 500 produtos nunca foram vendidos e por isso não existem na matriz,
+justamente os casos em que a recomendação mais agregaria valor) e o fato de
+que, ao ignorar quantidade e data, o modelo trata como equivalentes uma
+compra de 2020 e uma de 2026, e não distingue complementaridade real
+(motor + defensa) de simples coincidência de
+perfil de cliente.
+
+Vale registrar que o ranking bruto foi liderado por um cadastro inválido
+(`asdf`), o que reforça a necessidade de uma camada de curadoria de catálogo
+antes de qualquer vitrine automática entrar em produção.

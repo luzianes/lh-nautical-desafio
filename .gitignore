@@ -9,3 +9,6 @@ data/lh_nautical_csv/
 
 # Credenciais
 .env
+
+#Testes
+scratch.sql
