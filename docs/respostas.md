@@ -34,3 +34,15 @@ insuficiente, pois não permite validar se o total bate com a soma dos itens
 (`order_items`), se o pedido foi efetivamente pago (`payments`) ou se foi
 devolvido (`returns`). Sem esse relacionamento, o número entregue é
 faturamento bruto declarado, não receita.
+
+## Questão 3.2 — Total de linhas somadas
+
+**251864**
+
+| Tabela | Linhas |
+|---|---|
+| customers | 2.000 |
+| orders | 48.998 |
+| order_items | 147.320 |
+| payments | 53.546 |
+| **Total** | **251.864** |
