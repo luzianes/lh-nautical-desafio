@@ -99,3 +99,45 @@ Materializei os 10 `customer_id` na CTE `top_10_fieis`, com o mesmo
 e usei essa CTE como filtro por JOIN na agregação de categorias. Como o JOIN
 é interno e parte do Top 10, nenhum cliente fora do recorte consegue
 contribuir para o `SUM(quantity)`.
+
+## Questão 5 — Dimensão de calendário
+
+**Resposta ao Sr. Almir:** o pior dia é a **Quinta-feira**, com média de
+R$ 157.154,32 por dia. O domingo, apontado pelo estagiário como ótimo, é na
+verdade o **segundo pior** (R$ 157.616,13).
+
+| Dia da semana | Dias no calendário | Dias sem venda | Média/dia |
+|---|---|---|---|
+| Quinta-feira | 366 | 20 | 157.154,32 |
+| Domingo | 365 | 12 | 157.616,13 |
+| Segunda-feira | 365 | 7 | 158.241,15 |
+| Sábado | 365 | 11 | 164.858,27 |
+| Terça-feira | 365 | 8 | 166.118,83 |
+| Sexta-feira | 365 | 10 | 170.193,68 |
+| Quarta-feira | 366 | 10 | 173.605,44 |
+
+Período: 01/01/2020 a 31/12/2026, canal `pos`.
+
+### 5.2 — Explicação
+
+**1. Por que uma tabela de datas em vez de agrupar direto a tabela de vendas.**
+A `orders` só registra dias em que houve venda. Um domingo em que a loja abriu
+e faturou zero simplesmente não existe como linha. Ao fazer `GROUP BY
+dia_semana` direto, o denominador da média passa a ser "dias com venda" em vez
+de "dias abertos" e a conta deixa de responder à pergunta feita. A dimensão de
+calendário gera o universo completo de dias do período, e o `LEFT JOIN` com
+`COALESCE(valor, 0)` reintroduz os zeros, restaurando o denominador correto.
+
+**2. O que aconteceria com muitos dias sem venda.**
+A média fica artificialmente inflada, de forma proporcional à quantidade de
+dias zerados. É exatamente o erro do estagiário: ele achou o domingo excelente
+porque dividiu o faturamento apenas pelos domingos com movimento. O risco de
+negócio é assimétrico: a decisão em jogo é fechar a loja, e o cálculo errado
+pode apontar o dia errado.
+
+Neste dataset a quantidade de dias zerados varia pouco entre os dias da semana
+(de 7 a 20), então o ranking não se alterou drasticamente. Mas a conclusão do
+estagiário já se inverte: o domingo não é o melhor dia, é o segundo pior, e o
+pior de todos passa a ser a quinta-feira, justamente o dia com mais dias sem
+venda (20). Ou seja, mesmo uma diferença pequena no denominador foi suficiente
+para mudar a recomendação.
