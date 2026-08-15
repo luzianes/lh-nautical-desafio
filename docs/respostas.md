@@ -1,3 +1,14 @@
+### 1.2 — Valor médio da coluna `total`: 28704.99**
+
+| Métrica | Valor |
+|---|---|
+| Quantidade total de linhas | 48.998 |
+| Data mínima (`created_at`) | 2020-01-01 01:19:28 |
+| Data máxima (`created_at`) | 2026-12-31 23:43:09 |
+| `total` mínimo | 32,62 |
+| `total` máximo | 127.262,02 |
+| `total` médio | 28.704,99 |
+
 ### 1.3 — Diagnóstico de confiabilidade
 
 **Outliers em `total`.** A distribuição é assimétrica à direita: a mediana é
@@ -104,7 +115,7 @@ contribuir para o `SUM(quantity)`.
 
 **Resposta ao Sr. Almir:** o pior dia é a **Quinta-feira**, com média de
 R$ 157.154,32 por dia. O domingo, apontado pelo estagiário como ótimo, é na
-verdade o **segundo pior** (R$ 157.616,13).
+verdade o **segundo pior** (R$ 157.616,13). 
 
 | Dia da semana | Dias no calendário | Dias sem venda | Média/dia |
 |---|---|---|---|
@@ -136,11 +147,16 @@ negócio é assimétrico: a decisão em jogo é fechar a loja, e o cálculo erra
 pode apontar o dia errado.
 
 Neste dataset a quantidade de dias zerados varia pouco entre os dias da semana
-(de 7 a 20), então o ranking não se alterou drasticamente. Mas a conclusão do
+(de 7 a 20), então o ranking não se alterou drasticamente, mas a conclusão do
 estagiário já se inverte: o domingo não é o melhor dia, é o segundo pior, e o
 pior de todos passa a ser a quinta-feira, justamente o dia com mais dias sem
-venda (20). Ou seja, mesmo uma diferença pequena no denominador foi suficiente
-para mudar a recomendação.
+venda (20).
+
+Além disso, pelo método do estagiário, a segunda-feira apareceria como o pior
+dia (R$ 161.335). Com a correção, ela sobe para o terceiro lugar. Se a decisão de
+fechar a loja tivesse sido tomada com o número inflado, seria no dia errado.
+Ou seja, mesmo uma diferença pequena no denominador foi suficiente para mudar
+a recomendação.
 
 ## Questão 6 — Previsão de demanda
 
@@ -213,7 +229,7 @@ aparecem na matriz.
 
 O ranking bruto retorna `asdf` (0,2789), que é um **cadastro inválido** na
 tabela `products`: aparece em dois `product_id` (187 e 342), ambos com
-`is_active = TRUE`, ao lado de outro registro-lixo chamado `TBD` (id 66).
+`is_active = TRUE`, ao lado de outros dois registro-lixo chamados `TBD` (id 66) e `NAO INFORMADO`.
 Desconsiderando cadastros inválidos, o produto mais similar é
 **Motor de Popa 5331** (0,2566).
 

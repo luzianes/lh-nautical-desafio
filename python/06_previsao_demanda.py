@@ -56,7 +56,7 @@ def serie_mensal(df):
     """
     Converte o dataset em série mensal de unidades vendidas.
     Meses sem venda são preenchidos com 0. 
-    
+
     """
     df = df.copy()
     df["mes"] = pd.to_datetime(df["data_pedido"]).dt.to_period("M")
@@ -148,7 +148,7 @@ def main():
 
     # Exportação para o dashboard
     resultado.to_csv("out/06_previsao_q1_2026.csv", index=False)
-    serie_a.rename("quantidade").to_frame().to_csv("out/06_serie_mensal.csv")
+    serie_a.rename("quantidade").to_frame().to_csv("out/06_serie_mensal.csv", index_label="mes")
     print("\nArquivos salvos em out/ para uso no dashboard.")
 
 
