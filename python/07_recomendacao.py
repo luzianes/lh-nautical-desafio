@@ -4,12 +4,16 @@ Motor de recomendação item-item por similaridade de cosseno.
 Item de referência: "Motor de Popa 1949"
 Saída: ranking dos 5 produtos mais similares (pelo nome).
 
+Fonte dos dados: CSVs de order_items, orders, product_variants e products,
+lidos diretamente de data/lh_nautical_csv, respeitando a lista de
+bibliotecas permitidas pelo enunciado (pandas, numpy, sklearn).
+
 Uso:  python python/07_recomendacao.py
 """
 import pandas as pd
-import psycopg2
 from sklearn.metrics.pairwise import cosine_similarity
 
+PASTA_CSV = "data/lh_nautical_csv"
 PRODUTO_REFERENCIA = "Motor de Popa 1949"
 TOP_N = 5
 
@@ -17,27 +21,28 @@ TOP_N = 5
 # O ranking é apresentado nas duas versões: com e sem esses registros.
 NOMES_INVALIDOS = {"asdf", "TBD"}
 
-CONEXAO = dict(host="localhost", port=5432, dbname="lh_nautical",
-               user="postgres", password="lh123")
 
-# Pares cliente-produto distintos.
+def carrega_pares_cliente_produto(pasta_csv):
+    """
+    Pares cliente-produto distintos, a partir de order_items, orders,
+    product_variants e products.
+    """
+    order_items = pd.read_csv(f"{pasta_csv}/order_items.csv", usecols=["order_id", "product_variant_id"])
+    orders = pd.read_csv(f"{pasta_csv}/orders.csv", usecols=["id", "customer_id"])
+    product_variants = pd.read_csv(f"{pasta_csv}/product_variants.csv", usecols=["id", "product_id"])
+    products = pd.read_csv(f"{pasta_csv}/products.csv", usecols=["id", "name"])
 
-QUERY = """
-SELECT DISTINCT
-    o.customer_id,
-    p.name AS produto
-FROM order_items      oi
-JOIN orders           o  ON o.id  = oi.order_id
-JOIN product_variants pv ON pv.id = oi.product_variant_id
-JOIN products         p  ON p.id  = pv.product_id
-WHERE o.customer_id IS NOT NULL
-"""
+    df = order_items.merge(orders, left_on="order_id", right_on="id", suffixes=("", "_o"))
+    df = df.merge(product_variants, left_on="product_variant_id", right_on="id", suffixes=("", "_pv"))
+    df = df.merge(products, left_on="product_id", right_on="id", suffixes=("", "_p"))
+
+    df = df.rename(columns={"name": "produto"})
+    df = df[df["customer_id"].notna()]
+    return df[["customer_id", "produto"]].drop_duplicates()
 
 
 def main():
-    conn = psycopg2.connect(**CONEXAO)
-    df = pd.read_sql(QUERY, conn)
-    conn.close()
+    df = carrega_pares_cliente_produto(PASTA_CSV)
 
     # -----------------------------------------------------------------------
     # 1. MATRIZ DE INTERAÇÃO USUÁRIO x PRODUTO (binária)

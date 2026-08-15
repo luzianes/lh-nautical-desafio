@@ -1,0 +1,618 @@
+<title>Painel LH Nautical</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page-plane:      #f9f9f7;
+    --surface-1:       #fcfcfb;
+    --text-primary:    #0b0b0b;
+    --text-secondary:  #52514e;
+    --text-muted:      #898781;
+    --gridline:        #e1e0d9;
+    --baseline:        #c3c2b7;
+    --border:          rgba(11,11,11,0.10);
+    --fill-muted:      #d6d5cd;
+    --accent:          #2a78d6;
+    --accent-soft:     #cde2fb;
+    --status-serious:  #ec835a;
+    --status-warning:  #fab219;
+    --status-good:     #0ca30c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page-plane:      #0d0d0d;
+      --surface-1:       #1a1a19;
+      --text-primary:    #ffffff;
+      --text-secondary:  #c3c2b7;
+      --text-muted:      #898781;
+      --gridline:        #2c2c2a;
+      --baseline:        #383835;
+      --border:          rgba(255,255,255,0.10);
+      --fill-muted:      #3a3a37;
+      --accent:          #3987e5;
+      --accent-soft:     #16324f;
+      --status-serious:  #ec835a;
+      --status-warning:  #fab219;
+      --status-good:     #0ca30c;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-plane:      #0d0d0d;
+    --surface-1:       #1a1a19;
+    --text-primary:    #ffffff;
+    --text-secondary:  #c3c2b7;
+    --text-muted:      #898781;
+    --gridline:        #2c2c2a;
+    --baseline:        #383835;
+    --border:          rgba(255,255,255,0.10);
+    --fill-muted:      #3a3a37;
+    --accent:          #3987e5;
+    --accent-soft:     #16324f;
+    --status-serious:  #ec835a;
+    --status-warning:  #fab219;
+    --status-good:     #0ca30c;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--page-plane);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 20px;
+    padding: 12px 28px;
+    background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:.95rem; white-space:nowrap; }
+  .topbar .brand .mark { font-size:1.1rem; }
+  .topnav { display:flex; gap:4px; overflow-x:auto; }
+  .topnav a {
+    text-decoration:none; color:var(--text-secondary); font-size:.82rem; font-weight:600;
+    padding:6px 12px; border-radius:999px; white-space:nowrap;
+  }
+  .topnav a:hover { color:var(--text-primary); background:var(--gridline); }
+
+  .hero {
+    padding: 56px 28px 40px;
+    max-width: 1080px; margin: 0 auto;
+  }
+  .hero .eyebrow {
+    font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--accent); margin: 0 0 10px;
+  }
+  .hero h1 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 0 0 14px; text-wrap: balance; letter-spacing:-.01em; }
+  .hero p { max-width: 62ch; color: var(--text-secondary); line-height:1.6; margin: 0 0 6px; font-size:1rem; }
+  .hero .audience { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .chip {
+    font-size:.78rem; font-weight:600; padding:5px 12px; border-radius:999px;
+    border:1px solid var(--border); color:var(--text-secondary);
+  }
+  .horizon {
+    height: 3px; max-width:1080px; margin: 0 auto;
+    background: linear-gradient(90deg, var(--accent), var(--status-warning) 55%, var(--status-serious));
+    opacity:.7; border-radius:3px;
+  }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 8px 28px 80px; }
+  section.q { padding-top: 64px; scroll-margin-top: 76px; }
+  section.q:first-of-type { padding-top: 40px; }
+
+  .q-head { display:flex; align-items:baseline; gap:14px; margin-bottom:6px; flex-wrap:wrap; }
+  .q-tag {
+    font-size:.72rem; font-weight:800; letter-spacing:.04em; color: var(--surface-1);
+    background: var(--text-primary); padding:3px 9px; border-radius:4px;
+  }
+  .q-title { font-size:1.4rem; font-weight:700; margin:0; }
+  .q-sub { color:var(--text-secondary); max-width:70ch; line-height:1.6; margin:6px 0 28px; font-size:.94rem; }
+
+  .grid { display:grid; gap:18px; }
+  .grid-2 { grid-template-columns: 1.3fr 1fr; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px 26px;
+  }
+  .panel h3 { margin:0 0 4px; font-size:.98rem; }
+  .panel .panel-note { color:var(--text-muted); font-size:.8rem; margin:0 0 20px; }
+
+  .kpi-row { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; margin-bottom:22px; }
+  @media (max-width: 700px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface-1); border:1px solid var(--border); border-radius:6px;
+    padding:16px 18px; border-top: 2px solid var(--accent);
+  }
+  .kpi.warn { border-top-color: var(--status-warning); }
+  .kpi.serious { border-top-color: var(--status-serious); }
+  .kpi.good { border-top-color: var(--status-good); }
+  .kpi .kpi-label { font-size:.74rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+  .kpi .kpi-value { font-size:1.5rem; font-weight:700; font-variant-numeric: tabular-nums; margin-top:4px; }
+  .kpi .kpi-sub { font-size:.76rem; color:var(--text-secondary); margin-top:2px; }
+
+  .stack-row { margin-bottom: 18px; }
+  .stack-row .stack-label { display:flex; justify-content:space-between; font-size:.84rem; margin-bottom:6px; }
+  .stack-row .stack-label strong { color:var(--text-primary); }
+  .stack-track { display:flex; height:22px; border-radius:4px; overflow:hidden; background:var(--gridline); }
+  .stack-seg { height:100%; display:flex; align-items:center; }
+  .stack-seg.realizado { background: var(--accent); }
+  .stack-seg.nao-realizado { background: var(--fill-muted); }
+  .legend { display:flex; gap:18px; margin-top:14px; font-size:.8rem; color:var(--text-secondary); }
+  .legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
+
+  .ranked-list { display:flex; flex-direction:column; gap:12px; }
+  .ranked-row { display:grid; grid-template-columns: 26px minmax(110px,170px) 1fr auto; align-items:center; gap:10px; }
+  .ranked-row .rrank { font-size:.75rem; font-weight:700; color:var(--text-muted); text-align:center; }
+  .ranked-row.is-answer .rrank { color: var(--accent); }
+  .ranked-row .rlabel { font-size:.85rem; color:var(--text-secondary); text-align:right; }
+  .ranked-row.is-answer .rlabel { color:var(--text-primary); font-weight:700; }
+  .ranked-row .rtrack { position:relative; height:12px; background:var(--gridline); border-radius:3px; }
+  .ranked-row .rfill { position:absolute; inset:0; background:var(--accent); border-radius:3px; opacity:.55; }
+  .ranked-row.is-answer .rfill { opacity:1; }
+  .ranked-row .rvalue { font-size:.82rem; font-variant-numeric:tabular-nums; color:var(--text-primary); white-space:nowrap; }
+  .badge {
+    font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    background: var(--accent-soft); color: var(--accent); padding:2px 7px; border-radius:4px; margin-left:8px;
+  }
+
+  .callout {
+    display:flex; gap:12px; align-items:flex-start;
+    background: color-mix(in srgb, var(--status-warning) 12%, var(--surface-1));
+    border:1px solid color-mix(in srgb, var(--status-warning) 40%, var(--border));
+    border-radius:6px; padding:14px 16px; margin-top:18px; font-size:.84rem; color:var(--text-secondary);
+  }
+  .callout .icon { font-size:1rem; line-height:1; }
+  .callout strong { color:var(--text-primary); }
+
+  .grouped-wrap { position:relative; padding-top:10px; }
+  .grouped-axis { position:relative; height:200px; border-bottom:1px solid var(--baseline); }
+  .grouped-axis .gline {
+    position:absolute; left:0; right:0; border-top:1px dashed var(--gridline);
+  }
+  .grouped-axis .gline span {
+    position:absolute; left:-6px; transform:translate(-100%,-50%); font-size:.7rem; color:var(--text-muted); font-variant-numeric:tabular-nums;
+  }
+  .grouped-bars { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:space-between; padding: 0 4px; }
+  .gbar-group { display:flex; align-items:flex-end; gap:3px; height:100%; flex:1; justify-content:center; }
+  .gbar { width:16px; border-radius: 3px 3px 0 0; position:relative; }
+  .gbar.muted { background: var(--fill-muted); }
+  .gbar.accent { background: var(--accent); }
+  .gbar.serious { background: var(--status-serious); }
+  .gbar .gval {
+    position:absolute; top:-18px; left:50%; transform:translateX(-50%);
+    font-size:.65rem; color:var(--text-secondary); white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .grouped-labels { display:flex; justify-content:space-between; padding: 8px 4px 0; }
+  .grouped-labels span { flex:1; text-align:center; font-size:.72rem; color:var(--text-secondary); }
+  .grouped-labels span small { display:block; color:var(--text-muted); font-size:.66rem; margin-top:2px; }
+
+  .chart-svg { width:100%; height:auto; display:block; }
+  .line-actual { fill:none; stroke: var(--accent); stroke-width:2; }
+  .line-forecast { fill:none; stroke: var(--status-serious); stroke-width:2; stroke-dasharray:4 3; }
+  .dot-actual { fill: var(--accent); }
+  .dot-forecast { fill: var(--status-serious); }
+  .axis-text { fill: var(--text-muted); font-size:9px; font-family: system-ui, sans-serif; }
+  .grid-line { stroke: var(--gridline); stroke-width:1; }
+  .base-line { stroke: var(--baseline); stroke-width:1; }
+
+  details.data-toggle { margin-top: 18px; }
+  details.data-toggle summary {
+    cursor:pointer; font-size:.78rem; font-weight:600; color:var(--text-secondary);
+    list-style:none; display:inline-flex; align-items:center; gap:6px;
+  }
+  details.data-toggle summary::-webkit-details-marker { display:none; }
+  details.data-toggle summary::before { content:"▸"; font-size:.7rem; transition: transform .15s; }
+  details.data-toggle[open] summary::before { transform: rotate(90deg); }
+  details.data-toggle table { margin-top:12px; }
+
+  table.data-table {
+    width:100%; border-collapse:collapse; font-size:.8rem;
+  }
+  table.data-table th, table.data-table td {
+    text-align:left; padding:6px 10px; border-bottom:1px solid var(--gridline);
+    font-variant-numeric: tabular-nums;
+  }
+  table.data-table th { color:var(--text-muted); font-weight:600; font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; }
+  table.data-table td:not(:first-child) { text-align:right; }
+  table.data-table th:not(:first-child) { text-align:right; }
+  .table-wrap { overflow-x:auto; }
+
+  footer {
+    max-width:1080px; margin:0 auto; padding:40px 28px 60px;
+    color:var(--text-muted); font-size:.8rem; border-top:1px solid var(--border);
+  }
+  footer p { margin:4px 0; line-height:1.6; }
+  footer code { background:var(--gridline); padding:1px 5px; border-radius:3px; }
+</style>
+
+<div class="topbar">
+  <div class="brand"><span class="mark">⚓</span> LH Nautical</div>
+  <nav class="topnav">
+    <a href="#q1">Q1 · Confiabilidade</a>
+    <a href="#q4">Q4 · Clientes fiéis</a>
+    <a href="#q5">Q5 · Dia da semana</a>
+    <a href="#q6">Q6 · Previsão</a>
+    <a href="#q7">Q7 · Recomendação</a>
+  </nav>
+</div>
+
+<div class="hero">
+  <p class="eyebrow">Desafio técnico — painel de resultados</p>
+  <h1>Da desconfiança do Sr. Almir aos números que sustentam a campanha</h1>
+  <p>Cinco leituras diretas da base operacional 2020–2026 (24 CSVs, pipeline completo em Postgres): o que dá para confiar nos dados, quem são os clientes que valem replicar, qual dia realmente vale fechar, quanto comprar da Bússola de Bordo e o que vender junto do Motor de Popa 1949.</p>
+  <div class="audience">
+    <span class="chip">Para Gabriel Santos — clareza do raciocínio</span>
+    <span class="chip">Para Marina Costa — margem e performance</span>
+    <span class="chip">Para o Sr. Almir — provar com dado, não com feeling</span>
+  </div>
+</div>
+<div class="horizon"></div>
+
+<main>
+
+<section class="q" id="q1">
+  <div class="q-head"><span class="q-tag">Q1</span><h2 class="q-title">Dá para confiar nesses dados?</h2></div>
+  <p class="q-sub">48.998 pedidos, estruturalmente íntegros — mas quase 30% do valor bruto de <code>orders</code> nunca virou receita. Sem separar por <code>status</code>, qualquer soma superestima o faturamento real.</p>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Linhas em orders</div><div class="kpi-value" id="kpi-linhas"></div><div class="kpi-sub">2020–2026, sem tratamento</div></div>
+    <div class="kpi"><div class="kpi-label">Ticket médio (total)</div><div class="kpi-value" id="kpi-ticket"></div><div class="kpi-sub">mediana é ~10% menor</div></div>
+    <div class="kpi good"><div class="kpi-label">Nulos em campos-chave</div><div class="kpi-value">0%</div><div class="kpi-sub">total · created_at · customer_id</div></div>
+    <div class="kpi warn"><div class="kpi-label">Valor bruto não realizado</div><div class="kpi-value">≈30%</div><div class="kpi-sub">confirmed + cancelled + draft</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>Faturamento bruto por canal: pago vs. não realizado</h3>
+    <p class="panel-note">Fonte: sql/01_eda_orders.sql → out/01_canal_status.csv</p>
+    <div id="canal-status-bars"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--accent)"></span>Paid (receita realizada)</span>
+      <span><span class="dot" style="background:var(--fill-muted)"></span>Confirmed + Cancelled + Draft</span>
+    </div>
+    <details class="data-toggle"><summary>Ver dados</summary>
+      <div class="table-wrap"><table class="data-table" id="tbl-canal-status"></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="q" id="q4">
+  <div class="q-head"><span class="q-tag">Q4</span><h2 class="q-title">Quem são os clientes fiéis</h2></div>
+  <p class="q-sub">Ticket médio mais alto entre quem comprou de 13+ categorias distintas. O filtro de diversidade quase não restringe a base (1.971 de 2.000 clientes o atendem) — quem decide o ranking é o ticket médio.</p>
+
+  <div class="grid grid-2">
+    <div class="panel">
+      <h3>Top 10 — maior ticket médio (13+ categorias)</h3>
+      <p class="panel-note">Fonte: sql/04_clientes_fieis.sql → out/04_top10_clientes.csv</p>
+      <div class="ranked-list" id="top10-clientes"></div>
+      <details class="data-toggle"><summary>Ver dados</summary>
+        <div class="table-wrap"><table class="data-table" id="tbl-top10"></table></div>
+      </details>
+    </div>
+    <div class="panel">
+      <h3>O que esse grupo mais compra</h3>
+      <p class="panel-note">Itens (sum quantity) dos 10 clientes fiéis, por categoria</p>
+      <div class="ranked-list" id="top-categorias"></div>
+      <div class="callout"><span class="icon">◆</span><div><strong>Hélices lidera</strong> com 492 itens — seguida de perto por Coletes Salva-Vidas, Eletrônica Náutica e Âncoras. As 14 categorias do catálogo aparecem nos 10 clientes.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="q" id="q5">
+  <div class="q-head"><span class="q-tag">Q5</span><h2 class="q-title">Qual dia realmente vende menos</h2></div>
+  <p class="q-sub">O estagiário só contou domingos com movimento e achou o domingo ótimo. Com a dimensão de calendário (todos os dias, inclusive os zerados), o domingo cai para o 2º pior — e a <strong>quinta-feira</strong> assume o posto, justamente o dia com mais datas sem venda.</p>
+
+  <div class="panel">
+    <h3>Média de vendas por dia da semana — método do estagiário × corrigido</h3>
+    <p class="panel-note">Canal pos · 01/01/2020–31/12/2026 · Fonte: sql/05_calendario_vendas.sql → out/05_comparacao_metodos.csv</p>
+    <div class="grouped-wrap">
+      <div class="grouped-axis" id="weekday-axis">
+        <div class="grouped-bars" id="weekday-bars"></div>
+      </div>
+      <div class="grouped-labels" id="weekday-labels"></div>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--fill-muted)"></span>Método do estagiário (só dias com venda)</span>
+      <span><span class="dot" style="background:var(--accent)"></span>Método corrigido (calendário completo)</span>
+    </div>
+    <div class="callout"><span class="icon">◆</span><div><strong>Quinta-feira tem 20 dias sem venda no período</strong> — o maior número entre os 7 dias — por isso é onde o método do estagiário mais infla a média (+R$ 9.084/dia). É também por isso que ela vira o pior dia real, não o domingo.</div></div>
+    <details class="data-toggle"><summary>Ver dados</summary>
+      <div class="table-wrap"><table class="data-table" id="tbl-weekday"></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="q" id="q6">
+  <div class="q-head"><span class="q-tag">Q6</span><h2 class="q-title">Quanto comprar da Bússola de Bordo 702</h2></div>
+  <p class="q-sub">Baseline de média móvel de 3 meses, treinado até 12/2025. Previu 113 unidades para o 1º trimestre de 2026 — a demanda real foi 207. O modelo olha para trás justamente quando a curva vira para cima.</p>
+
+  <div class="grid grid-2">
+    <div class="panel">
+      <h3>Demanda mensal, 2024–2026</h3>
+      <p class="panel-note">Linha sólida: vendido · Tracejada: previsão do baseline para o Q1/2026</p>
+      <div id="line-chart-wrap"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--accent)"></span>Real (unidades/mês)</span>
+        <span><span class="dot" style="background:var(--status-serious)"></span>Previsto (média móvel 3m)</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Previsto × Real — Q1/2026</h3>
+      <p class="panel-note">Fonte: python/06_previsao_demanda.py → out/06_previsao_q1_2026.csv</p>
+      <div class="grouped-wrap">
+        <div class="grouped-axis" id="q6-axis" style="height:170px">
+          <div class="grouped-bars" id="q6-bars"></div>
+        </div>
+        <div class="grouped-labels" id="q6-labels"></div>
+      </div>
+      <div class="kpi-row" style="grid-template-columns:1fr 1fr; margin-top:20px; margin-bottom:0;">
+        <div class="kpi warn"><div class="kpi-label">MAE</div><div class="kpi-value">31,5</div><div class="kpi-sub">unidades / mês</div></div>
+        <div class="kpi serious"><div class="kpi-label">Ruptura no trimestre</div><div class="kpi-value">94</div><div class="kpi-sub">113 previstas vs. 207 reais</div></div>
+      </div>
+      <details class="data-toggle"><summary>Ver dados</summary>
+        <div class="table-wrap"><table class="data-table" id="tbl-q6"></table></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="q" id="q7">
+  <div class="q-head"><span class="q-tag">Q7</span><h2 class="q-title">O que recomendar junto do Motor de Popa 1949</h2></div>
+  <p class="q-sub">Similaridade de cosseno entre 496 produtos, a partir de uma matriz binária de 2.000 clientes. O 1º colocado bruto é um cadastro-lixo (<code>asdf</code>); desconsiderando cadastros inválidos, a resposta é o <strong>Motor de Popa 5331</strong>.</p>
+
+  <div class="panel">
+    <h3>Top 5 mais similares (cadastros válidos)</h3>
+    <p class="panel-note">Fonte: python/07_recomendacao.py → out/07_ranking_similaridade.csv</p>
+    <div class="ranked-list" id="top5-similares"></div>
+    <div class="callout"><span class="icon">◆</span><div><strong>Ranking bruto liderado por "asdf"</strong> (similaridade 0,2789) — um cadastro ativo e com vendas, mas inválido. Junto de "TBD" e "NAO INFORMADO", reforça a necessidade de curadoria de catálogo antes de qualquer vitrine automática.</div></div>
+    <details class="data-toggle"><summary>Ver dados</summary>
+      <div class="table-wrap"><table class="data-table" id="tbl-q7"></table></div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>LH Nautical</strong> — painel complementar ao desafio técnico. Respostas discursivas completas, código-fonte e vedações de cada questão em <code>docs/respostas.md</code>.</p>
+  <p>Todas as métricas foram recalculadas de forma independente a partir dos CSVs brutos em <code>data/lh_nautical_csv/</code> antes de entrar neste painel.</p>
+</footer>
+
+<script>
+(function () {
+  const fmtInt = v => v.toLocaleString('pt-BR');
+  const fmtMoney = (v, dec = 0) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const fmtPct = (v, dec = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '%';
+
+  document.getElementById('kpi-linhas').textContent = fmtInt(48998);
+  document.getElementById('kpi-ticket').textContent = fmtMoney(28704.99, 2);
+
+  // ---------------------------------------------------------------- Q1
+  const canalStatus = [
+    { canal: 'E-commerce', realizado: 69.87, naoRealizado: 30.13, faturamento: 987213886.50, paidQtd: 24017, totalQtd: 34342 },
+    { canal: 'Loja física (POS)', realizado: 70.62, naoRealizado: 29.38, faturamento: 419273315.30, paidQtd: 10348, totalQtd: 14656 },
+  ];
+  const csWrap = document.getElementById('canal-status-bars');
+  canalStatus.forEach(d => {
+    const row = document.createElement('div');
+    row.className = 'stack-row';
+    row.innerHTML = `
+      <div class="stack-label"><strong>${d.canal}</strong><span>${fmtMoney(d.faturamento)}</span></div>
+      <div class="stack-track">
+        <div class="stack-seg realizado" style="width:${d.realizado}%" title="Paid: ${fmtPct(d.realizado)}"></div>
+        <div class="stack-seg nao-realizado" style="width:${d.naoRealizado}%" title="Não realizado: ${fmtPct(d.naoRealizado)}"></div>
+      </div>`;
+    csWrap.appendChild(row);
+  });
+  const csRows = [
+    ['ecommerce','paid',24017,28715.78,689666787.49],['ecommerce','confirmed',5167,29181.24,150779446.87],
+    ['ecommerce','cancelled',3425,28362.77,97142496.46],['ecommerce','draft',1733,28635.40,49625155.68],
+    ['pos','paid',10348,28611.76,296074506.77],['pos','confirmed',2168,28988.16,62846338.41],
+    ['pos','cancelled',1422,28323.45,40275945.16],['pos','draft',718,27961.73,20076524.96],
+  ];
+  document.getElementById('tbl-canal-status').innerHTML =
+    '<thead><tr><th>Canal</th><th>Status</th><th>Pedidos</th><th>Ticket médio</th><th>Faturamento</th></tr></thead><tbody>' +
+    csRows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmtInt(r[2])}</td><td>${fmtMoney(r[3],2)}</td><td>${fmtMoney(r[4],2)}</td></tr>`).join('') +
+    '</tbody>';
+
+  // ---------------------------------------------------------------- Q4
+  const top10 = [
+    { id: 22, faturamento: 1087838.44, freq: 26, ticket: 41839.94, cat: 14 },
+    { id: 1477, faturamento: 916262.58, freq: 22, ticket: 41648.30, cat: 14 },
+    { id: 929, faturamento: 1082775.89, freq: 26, ticket: 41645.23, cat: 14 },
+    { id: 1116, faturamento: 655737.20, freq: 16, ticket: 40983.58, cat: 14 },
+    { id: 1691, faturamento: 815471.30, freq: 20, ticket: 40773.57, cat: 14 },
+    { id: 774, faturamento: 726127.99, freq: 18, ticket: 40340.44, cat: 14 },
+    { id: 1470, faturamento: 1040553.09, freq: 26, ticket: 40021.27, cat: 14 },
+    { id: 1599, faturamento: 997616.46, freq: 25, ticket: 39904.66, cat: 14 },
+    { id: 965, faturamento: 677297.78, freq: 17, ticket: 39841.05, cat: 14 },
+    { id: 1722, faturamento: 1146455.22, freq: 29, ticket: 39532.94, cat: 14 },
+  ];
+  const maxTicket = Math.max(...top10.map(d => d.ticket));
+  const top10Wrap = document.getElementById('top10-clientes');
+  top10.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'ranked-row' + (i === 0 ? ' is-answer' : '');
+    row.innerHTML = `
+      <div class="rrank">${i + 1}</div>
+      <div class="rlabel">Cliente #${d.id}</div>
+      <div class="rtrack"><div class="rfill" style="width:${(d.ticket / maxTicket * 100).toFixed(1)}%"></div></div>
+      <div class="rvalue">${fmtMoney(d.ticket, 2)}${i === 0 ? '<span class="badge">Maior ticket</span>' : ''}</div>`;
+    top10Wrap.appendChild(row);
+  });
+  document.getElementById('tbl-top10').innerHTML =
+    '<thead><tr><th>#</th><th>Cliente</th><th>Faturamento</th><th>Freq.</th><th>Ticket médio</th><th>Categorias</th></tr></thead><tbody>' +
+    top10.map((d, i) => `<tr><td>${i + 1}</td><td>#${d.id}</td><td>${fmtMoney(d.faturamento, 2)}</td><td>${d.freq}</td><td>${fmtMoney(d.ticket, 2)}</td><td>${d.cat}</td></tr>`).join('') +
+    '</tbody>';
+
+  const categorias = [
+    { nome: 'Hélices', itens: 492 }, { nome: 'Coletes Salva-Vidas', itens: 393 },
+    { nome: 'Eletrônica Náutica', itens: 392 }, { nome: 'Âncoras', itens: 387 },
+    { nome: 'Iluminação', itens: 333 }, { nome: 'Manutenção', itens: 330 },
+  ];
+  const maxCat = Math.max(...categorias.map(d => d.itens));
+  const catWrap = document.getElementById('top-categorias');
+  categorias.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'ranked-row' + (i === 0 ? ' is-answer' : '');
+    row.innerHTML = `
+      <div class="rrank">${i + 1}</div>
+      <div class="rlabel">${d.nome}</div>
+      <div class="rtrack"><div class="rfill" style="width:${(d.itens / maxCat * 100).toFixed(1)}%"></div></div>
+      <div class="rvalue">${fmtInt(d.itens)} itens</div>`;
+    catWrap.appendChild(row);
+  });
+
+  // ---------------------------------------------------------------- Q5
+  const weekday = [
+    { nome: 'Quinta-feira', curto: 'Qui', estagiario: 166238.38, corrigido: 157154.32, semVenda: 20 },
+    { nome: 'Domingo', curto: 'Dom', estagiario: 162974.19, corrigido: 157616.13, semVenda: 12 },
+    { nome: 'Segunda-feira', curto: 'Seg', estagiario: 161335.26, corrigido: 158241.15, semVenda: 7 },
+    { nome: 'Sábado', curto: 'Sáb', estagiario: 169980.98, corrigido: 164858.27, semVenda: 11 },
+    { nome: 'Terça-feira', curto: 'Ter', estagiario: 169841.38, corrigido: 166118.83, semVenda: 8 },
+    { nome: 'Sexta-feira', curto: 'Sex', estagiario: 174987.87, corrigido: 170193.68, semVenda: 10 },
+    { nome: 'Quarta-feira', curto: 'Qua', estagiario: 178481.99, corrigido: 173605.44, semVenda: 10 },
+  ];
+  const MAXW = Math.max(...weekday.map(d => d.estagiario)) * 1.08;
+  const wAxis = document.getElementById('weekday-axis');
+  const wBars = document.getElementById('weekday-bars');
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+    const line = document.createElement('div');
+    line.className = 'gline';
+    line.style.bottom = (f * 100) + '%';
+    line.innerHTML = `<span>${fmtInt(Math.round(MAXW * f / 1000))}k</span>`;
+    wAxis.appendChild(line);
+  });
+  weekday.forEach(d => {
+    const g = document.createElement('div');
+    g.className = 'gbar-group';
+    const hE = (d.estagiario / MAXW * 100).toFixed(1);
+    const hC = (d.corrigido / MAXW * 100).toFixed(1);
+    g.innerHTML = `
+      <div class="gbar muted" style="height:${hE}%" title="Estagiário: ${fmtMoney(d.estagiario)}"></div>
+      <div class="gbar accent" style="height:${hC}%" title="Corrigido: ${fmtMoney(d.corrigido)}"><span class="gval">${fmtInt(Math.round(d.corrigido / 1000))}k</span></div>`;
+    wBars.appendChild(g);
+  });
+  const wLabels = document.getElementById('weekday-labels');
+  weekday.forEach(d => {
+    const s = document.createElement('span');
+    s.innerHTML = `${d.curto}<small>${d.semVenda} dias s/ venda</small>`;
+    wLabels.appendChild(s);
+  });
+  document.getElementById('tbl-weekday').innerHTML =
+    '<thead><tr><th>Dia</th><th>Dias s/ venda</th><th>Média estagiário</th><th>Média corrigida</th><th>Inflação</th></tr></thead><tbody>' +
+    weekday.map(d => `<tr><td>${d.nome}</td><td>${d.semVenda}</td><td>${fmtMoney(d.estagiario, 2)}</td><td>${fmtMoney(d.corrigido, 2)}</td><td>${fmtMoney(d.estagiario - d.corrigido, 2)}</td></tr>`).join('') +
+    '</tbody>';
+
+  // ---------------------------------------------------------------- Q6
+  const months = ['2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12',
+                   '2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12',
+                   '2026-01','2026-02','2026-03'];
+  const actual = [43,52,66,44,28,14,7,10,12,20,51,38, 57,32,77,38,24,17,19,23,31,34,60,22, 79,68,60];
+  const forecastFrom = 23;
+  const forecastVals = [22, 38.67, 40.22, 33.63];
+
+  (function drawLine() {
+    const W = 640, H = 240, mL = 30, mR = 8, mT = 14, mB = 26;
+    const plotW = W - mL - mR, plotH = H - mT - mB;
+    const maxY = 90;
+    const n = months.length;
+    const x = i => mL + (i / (n - 1)) * plotW;
+    const y = v => mT + plotH - (v / maxY) * plotH;
+
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, 20, 40, 60, 80].forEach(v => {
+      svg += `<line class="grid-line" x1="${mL}" x2="${W - mR}" y1="${y(v)}" y2="${y(v)}" />`;
+      svg += `<text class="axis-text" x="${mL - 6}" y="${y(v) + 3}" text-anchor="end">${v}</text>`;
+    });
+    svg += `<line class="base-line" x1="${mL}" x2="${W - mR}" y1="${H - mB}" y2="${H - mB}" />`;
+
+    months.forEach((m, i) => {
+      if (i % 3 === 0) svg += `<text class="axis-text" x="${x(i)}" y="${H - 8}" text-anchor="middle">${m.slice(2)}</text>`;
+    });
+
+    const actualPts = actual.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+    svg += `<polyline class="line-actual" points="${actualPts}" />`;
+    actual.forEach((v, i) => {
+      if (i >= forecastFrom) svg += `<circle class="dot-actual" cx="${x(i)}" cy="${y(v)}" r="2.6" />`;
+    });
+
+    const forecastPts = forecastVals.map((v, k) => `${x(forecastFrom + k)},${y(v)}`).join(' ');
+    svg += `<polyline class="line-forecast" points="${forecastPts}" />`;
+    forecastVals.forEach((v, k) => {
+      if (k > 0) svg += `<circle class="dot-forecast" cx="${x(forecastFrom + k)}" cy="${y(v)}" r="2.6" />`;
+    });
+
+    svg += '</svg>';
+    document.getElementById('line-chart-wrap').innerHTML = svg;
+  })();
+
+  const q6 = [
+    { mes: 'Jan/26', previsto: 38.67, real: 79 },
+    { mes: 'Fev/26', previsto: 40.22, real: 68 },
+    { mes: 'Mar/26', previsto: 33.63, real: 60 },
+  ];
+  const maxQ6 = Math.max(...q6.map(d => Math.max(d.previsto, d.real))) * 1.1;
+  const q6Axis = document.getElementById('q6-axis');
+  const q6Bars = document.getElementById('q6-bars');
+  [0, 0.5, 1].forEach(f => {
+    const line = document.createElement('div');
+    line.className = 'gline';
+    line.style.bottom = (f * 100) + '%';
+    line.innerHTML = `<span>${Math.round(maxQ6 * f)}</span>`;
+    q6Axis.appendChild(line);
+  });
+  q6.forEach(d => {
+    const g = document.createElement('div');
+    g.className = 'gbar-group';
+    const hP = (d.previsto / maxQ6 * 100).toFixed(1);
+    const hR = (d.real / maxQ6 * 100).toFixed(1);
+    g.innerHTML = `
+      <div class="gbar muted" style="height:${hP}%" title="Previsto: ${d.previsto}"></div>
+      <div class="gbar serious" style="height:${hR}%" title="Real: ${d.real}"><span class="gval">${d.real}</span></div>`;
+    q6Bars.appendChild(g);
+  });
+  const q6Labels = document.getElementById('q6-labels');
+  q6.forEach(d => { const s = document.createElement('span'); s.textContent = d.mes; q6Labels.appendChild(s); });
+  document.getElementById('tbl-q6').innerHTML =
+    '<thead><tr><th>Mês</th><th>Previsto</th><th>Real</th><th>Erro absoluto</th></tr></thead><tbody>' +
+    q6.map(d => `<tr><td>${d.mes}</td><td>${d.previsto.toFixed(2)}</td><td>${d.real}</td><td>${Math.abs(d.previsto - d.real).toFixed(2)}</td></tr>`).join('') +
+    `<tr><td><strong>Total</strong></td><td><strong>112,52 → 113</strong></td><td><strong>207</strong></td><td><strong>MAE 31,49</strong></td></tr></tbody>`;
+
+  // ---------------------------------------------------------------- Q7
+  const top5 = [
+    { nome: 'Motor de Popa 5331', score: 0.2566 },
+    { nome: 'Cabo Náutico 2105', score: 0.2562 },
+    { nome: 'Vela Mestra 1913', score: 0.2558 },
+    { nome: 'Defensa Náutica 3153', score: 0.2529 },
+    { nome: 'Sonar Transducer 7193', score: 0.2475 },
+  ];
+  const maxScore = top5[0].score;
+  const t5Wrap = document.getElementById('top5-similares');
+  top5.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'ranked-row' + (i === 0 ? ' is-answer' : '');
+    row.innerHTML = `
+      <div class="rrank">${i + 1}</div>
+      <div class="rlabel">${d.nome}</div>
+      <div class="rtrack"><div class="rfill" style="width:${(d.score / maxScore * 100).toFixed(1)}%"></div></div>
+      <div class="rvalue">${d.score.toFixed(4).replace('.', ',')}${i === 0 ? '<span class="badge">Recomendado</span>' : ''}</div>`;
+    t5Wrap.appendChild(row);
+  });
+  document.getElementById('tbl-q7').innerHTML =
+    '<thead><tr><th>#</th><th>Produto</th><th>Similaridade</th></tr></thead><tbody>' +
+    `<tr><td>—</td><td>asdf <em>(cadastro inválido, desconsiderado)</em></td><td>0,2789</td></tr>` +
+    top5.map((d, i) => `<tr><td>${i + 1}</td><td>${d.nome}</td><td>${d.score.toFixed(4).replace('.', ',')}</td></tr>`).join('') +
+    '</tbody>';
+})();
+</script>
