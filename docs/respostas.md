@@ -76,7 +76,7 @@ R$ 25.918 e a média R$ 28.705, com máximo de R$ 127.262 (cerca de 5x a
 mediana e 1,6x o P99 de R$ 81.766). Existe uma cauda de pedidos de valor alto
 que puxa a média para cima. Não há indício de erro de digitação, pois os
 valores são plausíveis para varejo náutico, onde uma venda pode ser um cabo
-ou um motor completo — mas isso significa que a média isolada não representa
+ou um motor completo, mas isso significa que a média isolada não representa
 o pedido típico e não deve ser usada sozinha para dimensionar meta ou
 estoque.
 
@@ -91,7 +91,7 @@ faturamento realizado.
 
 Um segundo achado merece registro: o ticket médio permanece praticamente
 constante (cerca de R$ 28.700) em todos os cruzamentos de canal, status e
-ano, de 2020 a 2026, enquanto o volume de pedidos mais que dobra — ou seja,
+ano, de 2020 a 2026, enquanto o volume de pedidos mais que dobra, ou seja,
 o crescimento do faturamento vem exclusivamente de volume, e a coluna
 `total` não discrimina nenhuma das dimensões da tabela. Para análises de
 valor por canal ou por produto, será necessário descer à granularidade de
@@ -283,7 +283,7 @@ se encontram apenas no JOIN final, já na granularidade de cliente.
 
 Vale registrar que verifiquei o efeito real do filtro: como o catálogo tem
 apenas 14 categorias e 1.971 dos 2.000 clientes da base atingem o corte de
-13+, o critério de diversidade quase não restringe o universo nesta base —
+13+, o critério de diversidade quase não restringe o universo nesta base, pois 
 quem ordena o ranking é efetivamente o ticket médio. Os 10 selecionados têm
 todos as 14 categorias.
 
@@ -508,7 +508,7 @@ reduz o MAE de 31,49 para 19,44.
 O enunciado identifica o produto apenas pelo nome ("Bússola de Bordo 702"),
 mas a base tem dois cadastros distintos com esse nome. Documentei os dois
 cenários (agregado = 113, apenas id 74 = 72) para deixar a decisão auditável
-em vez de escolher silenciosamente um dos dois.
+em vez de escolher um dos dois.
 
 ---
 
@@ -554,8 +554,7 @@ em vez de escolher silenciosamente um dos dois.
 > similarity)
 
 **Resposta:** [`python/07_recomendacao.py`](../python/07_recomendacao.py)
-(bibliotecas usadas: `pandas` e `sklearn.metrics.pairwise.cosine_similarity`,
-dentro da lista permitida pelo enunciado). Os pares cliente–produto são
+(bibliotecas usadas: `pandas` e `sklearn.metrics.pairwise.cosine_similarity`). Os pares cliente–produto são
 montados lendo `order_items.csv`, `orders.csv`, `product_variants.csv` e
 `products.csv` diretamente, sem conexão com banco de dados.
 
@@ -568,9 +567,9 @@ aparecem na matriz.
 
 **Resposta:**
 
-O ranking bruto retorna `asdf` (0,2789), que é um **cadastro inválido** na
+O ranking bruto retorna `asdf` (0,2789), que aparenta ser um **cadastro inválido** na
 tabela `products`: aparece em dois `product_id` (187 e 342), ambos com
-`is_active = TRUE`, ao lado de outros dois registros-lixo chamados `TBD`
+`is_active = TRUE`, ao lado de outros dois "registros-lixo" chamados `TBD`
 (id 66) e `NAO INFORMADO`. Desconsiderando cadastros inválidos, o produto
 mais similar é **Motor de Popa 5331** (0,2566).
 
